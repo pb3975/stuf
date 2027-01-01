@@ -32,12 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Configurable allowed origins for better access control
 
 ### Security
+- Uploaded file names are confined to the uploads folder
 - Updated dependencies to versions that fix known vulnerabilities
   - Backend: Pillow 13.0.0 (12.3.0 on Python 3.10, which Pillow 13 does not support), LiteLLM 1.101.3, python-multipart 0.0.31, python-dotenv 1.2.2
   - LiteLLM needs newer Pydantic and httpx, so Pydantic moves to 2.11.10 and FastAPI to 0.133.1 with Starlette 1.x
   - Frontend: axios, react-router, zod, vite, vitest, jsdom, postcss and transitive packages
 
 ### Changed
+- CI now fails when backend tests, frontend tests or the type check fail
 - Building or testing the frontend needs Node.js 20.19+ or 22.12+
 - Documented the supported Python versions: 3.10 and 3.11
 

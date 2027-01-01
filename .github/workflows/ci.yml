@@ -48,7 +48,7 @@ jobs:
         DATABASE_URL: sqlite:///./test_inventory.db
         GEMINI_API_KEY: test_key_for_ci
       run: |
-        pytest tests/ -v --cov=. --cov-report=xml --cov-report=term-missing || true
+        pytest tests/ -v --cov=. --cov-report=xml --cov-report=term-missing
         
     - name: Upload coverage to Codecov
       if: matrix.python-version == '3.11'
@@ -87,11 +87,11 @@ jobs:
       
     - name: Run frontend type checking
       working-directory: ./frontend
-      run: npm run type-check || true
+      run: npm run type-check
       
     - name: Run frontend tests
       working-directory: ./frontend
-      run: npm run test || true
+      run: npm run test
       
     - name: Build frontend
       working-directory: ./frontend

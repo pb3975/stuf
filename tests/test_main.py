@@ -275,3 +275,67 @@ def test_startup_generates_missing_qr_codes():
         db.delete(item)
         db.commit()
         db.close()
+
+
+@pytest.fixture
+def upload_dir(tmp_path, monkeypatch):
+    """Run uploads from a temporary working directory"""
+    workdir = tmp_path / "app"
+    (workdir / "uploads").mkdir(parents=True)
+    monkeypatch.chdir(workdir)
+    return workdir / "uploads"
+
+
+def post_upload(client, filename):
+    """Send a multipart upload with the file name exactly as given"""
+    body = (
+        "--boundary\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+        "Content-Type: image/png\r\n\r\n"
+        "data\r\n--boundary--\r\n"
+    )
+    return client.post(
+        "/upload/",
+        content=body.encode(),
+        headers={"Content-Type": "multipart/form-data; boundary=boundary"},
+    )
+
+
+def files_under(path):
+    return sorted(p for p in path.rglob("*") if p.is_file())
+
+
+@pytest.mark.parametrize("filename", ["photo.png", "my photo é.png", "..photo.png"])
+def test_upload_keeps_normal_file_names(client, upload_dir, filename):
+    """Ordinary names keep the response shape and URL the frontend uses"""
+    response = post_upload(client, filename)
+    assert response.status_code == 200
+    assert response.json() == {"image_url": f"/uploads/{filename}"}
+    assert (upload_dir / filename).read_bytes() == b"data"
+    assert client.get(f"/uploads/{filename}").content == b"data"
+
+
+@pytest.mark.parametrize("prefix", ["../", "../../", "{root}/", "sub/", "..\\"])
+def test_upload_stays_inside_uploads_folder(client, upload_dir, tmp_path, prefix):
+    """Directory parts of an uploaded file name are dropped"""
+    response = post_upload(client, prefix.format(root=tmp_path) + "photo.png")
+    assert response.status_code == 200
+    assert response.json() == {"image_url": "/uploads/photo.png"}
+    assert files_under(tmp_path) == [upload_dir / "photo.png"]
+
+
+@pytest.mark.parametrize("filename", ["", ".", "..", "photo/", "a\0.png"])
+def test_upload_rejects_unusable_file_names(client, upload_dir, tmp_path, filename):
+    """Names that do not identify a file are a client error"""
+    response = post_upload(client, filename)
+    assert response.status_code in (400, 422)
+    assert files_under(tmp_path) == []
+
+
+def test_upload_does_not_follow_links_out_of_uploads_folder(client, upload_dir, tmp_path):
+    """An existing link in uploads/ cannot redirect an upload elsewhere"""
+    target = tmp_path / "target.png"
+    target.write_bytes(b"original")
+    (upload_dir / "photo.png").symlink_to(target)
+    assert post_upload(client, "photo.png").status_code == 400
+    assert target.read_bytes() == b"original"
