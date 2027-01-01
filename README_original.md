@@ -5,7 +5,7 @@
   
   A modern, **self-hosted** inventory management application with AI-powered item recognition, built with React, TypeScript, Python FastAPI, and Google Gemini AI.
   
-  ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
+  ![Python](https://img.shields.io/badge/Python-3.11-blue.svg)
   ![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
   ![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)
   ![FastAPI](https://img.shields.io/badge/FastAPI-Latest-009688.svg)
@@ -60,7 +60,7 @@
 Get Stuf running in under 5 minutes!
 
 ### Prerequisites
-- **Python 3.8+** - [Download here](https://www.python.org/downloads/)
+- **Python 3.11** (other versions are not supported) - [Download here](https://www.python.org/downloads/)
 - **Node.js 16+** - [Download here](https://nodejs.org/)
 - **Git** - [Download here](https://git-scm.com/)
 
@@ -130,10 +130,19 @@ DATABASE_URL=sqlite:///./inventory.db
 # AI Features (Optional)
 GEMINI_API_KEY=your_google_gemini_api_key_here
 
-# Production Settings
-DEBUG=false
+# Web addresses that may use the API (Optional, see below)
 ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.100:5173
 ```
+
+#### Allowed web addresses
+The API refuses changes that a browser sends from another website. It returns a 403.
+
+- **Default**: the API accepts its own address, and the app on port `5173` of the same host. This covers the setups in this README, on `localhost` and over your network.
+- **Another address or port**: list every address that you open the app from in `ALLOWED_ORIGINS`, separated by commas. Include `http://` or `https://`, and the port if the address shows one. This list replaces the port `5173` default. `*` is not supported.
+- **Scripts and tools**: requests that do not come from a browser, such as `curl`, are not affected.
+- **Reverse proxy**: pass the original `Host` header to the API, or list the public address in `ALLOWED_ORIGINS`.
+
+The API has no login. Anyone who can reach it on your network can use it.
 
 ### Production Deployment
 ```bash

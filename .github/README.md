@@ -7,7 +7,7 @@ This directory contains GitHub Actions workflows for automated testing and quali
 ### 1. CI/CD Pipeline (`.github/workflows/ci.yml`)
 **Comprehensive testing pipeline that runs on every push and pull request to main branch.**
 
-- **Backend Tests**: Unit tests across Python 3.10-3.11
+- **Backend Tests**: Unit tests on Python 3.11
 - **Frontend Tests**: Linting, type checking, and build verification on Node 20 and 22
 - **Security Scan**: Dependency vulnerability scanning
 - **Integration Tests**: Full API testing with SQLite and PostgreSQL

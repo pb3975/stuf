@@ -1,6 +1,9 @@
 from fastapi import FastAPI, HTTPException, Depends, Query, File, UploadFile, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
+from starlette.types import ASGIApp, Receive, Scope, Send
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from sqlalchemy import create_engine, Column, Integer, String, JSON
@@ -44,21 +47,76 @@ _PROVIDER_KEY_ENV: Dict[str, str] = {
 app = FastAPI(
     title="Stuf - Smart Inventory Management",
     description="API for managing household items like 3D printer filament, ammunition, IoT supplies, etc.",
-    # Keep accepting JSON bodies sent without a Content-Type header (FastAPI 0.132+ rejects them by default).
-    strict_content_type=False,
 )
 
-# Environment-based CORS configuration for better security
-DEBUG_MODE = os.getenv("DEBUG", "true").lower() == "true"
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",") if not DEBUG_MODE else ["*"]
+# The documented frontend (dev server and production build) runs on this port of the API's host.
+FRONTEND_PORT = 5173
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,  # Environment-configurable origins
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Web addresses that may use the API from a browser. When set, this replaces the frontend default.
+ALLOWED_ORIGINS = {
+    origin.strip().rstrip("/").lower()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+}
+
+
+def _is_allowed_source(scope: Scope) -> bool:
+    """Whether a request comes from this app, an allowed origin, or a client that is not a browser."""
+    headers = Headers(scope=scope)
+    origin = headers.get("origin")
+    # Set by the browser, so a page cannot fake it. Browsers omit it on plain HTTP, except for localhost.
+    fetch_site = headers.get("sec-fetch-site")
+
+    if origin is None:
+        return fetch_site in (None, "same-origin", "none")
+    origin = origin.lower()
+    if origin == "null":
+        return False
+    if origin in ALLOWED_ORIGINS:
+        return True
+    if fetch_site == "same-origin":
+        # Holds behind a reverse proxy that changes the scheme or Host header.
+        return True
+    if fetch_site == "cross-site":
+        return False
+
+    host = headers.get("host", "").lower()
+    own_origins = {f"{scope['scheme']}://{host}"}
+    if not ALLOWED_ORIGINS:
+        hostname = re.sub(r":\d+$", "", host)
+        own_origins.add(f"{scope['scheme']}://{hostname}:{FRONTEND_PORT}")
+    return origin in own_origins
+
+
+class OriginMiddleware:
+    """Refuse browser requests from other origins that could change data, and send CORS headers to allowed ones."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        allowed = _is_allowed_source(scope)
+        if not allowed and scope["method"] not in ("GET", "HEAD", "OPTIONS"):
+            response = JSONResponse({"detail": "Origin not allowed"}, status_code=403)
+            await response(scope, receive, send)
+            return
+
+        origin = Headers(scope=scope).get("origin")
+        cors = CORSMiddleware(
+            self.app,
+            allow_origins=[origin] if origin and allowed else [],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+        await cors(scope, receive, send)
+
+
+app.add_middleware(OriginMiddleware)
 
 # Serve static files
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
