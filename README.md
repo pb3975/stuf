@@ -5,7 +5,7 @@
   
   A modern, **self-hosted** inventory management application with AI-powered item recognition, built with React, TypeScript, Python FastAPI, and Google Gemini AI.
   
-  ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
+  ![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-blue.svg)
   ![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
   ![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)
   ![FastAPI](https://img.shields.io/badge/FastAPI-Latest-009688.svg)
@@ -60,8 +60,8 @@
 Get Stuf running in under 5 minutes!
 
 ### Prerequisites
-- **Python 3.8+** - [Download here](https://www.python.org/downloads/)
-- **Node.js 16+** - [Download here](https://nodejs.org/)
+- **Python 3.10 or 3.11** (3.11 recommended) - [Download here](https://www.python.org/downloads/)
+- **Node.js 20.19+ or 22.12+** - [Download here](https://nodejs.org/)
 - **Git** - [Download here](https://git-scm.com/)
 
 ### Installation
