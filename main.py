@@ -17,6 +17,7 @@ from PIL import Image
 import io
 from dotenv import load_dotenv
 import re
+from pathlib import Path
 from datetime import datetime, timedelta
 
 load_dotenv()
@@ -140,15 +141,25 @@ def generate_all_qr_codes_on_startup():
 
 app.on_event("startup")(generate_all_qr_codes_on_startup)
 
+def _upload_path(filename: Optional[str]) -> Path:
+    """Map a client-supplied file name to a path directly inside uploads/, or raise a 400."""
+    # Treat both separators as separators on every OS, and keep only the last part.
+    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+    if name in ("", ".", "..") or "\0" in name:
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    path = Path("uploads") / name
+    # Also covers symlinks and Windows drive prefixes.
+    if path.resolve().parent != Path("uploads").resolve():
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    return path
+
 @app.post("/upload/")
 async def upload_image(file: UploadFile = File(...)):
     os.makedirs("uploads", exist_ok=True)
-    if file.filename is None:
-        raise HTTPException(status_code=400, detail="No filename provided")
-    file_path = os.path.join("uploads", file.filename)
+    file_path = _upload_path(file.filename)
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
-    return {"image_url": f"/uploads/{file.filename}"}
+    return {"image_url": f"/uploads/{file_path.name}"}
 
 @app.get("/items/", response_model=List[ItemBase])
 def get_items(category: str = Query(None), db: Session = Depends(get_db)):
