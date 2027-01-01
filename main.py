@@ -40,7 +40,12 @@ _PROVIDER_KEY_ENV: Dict[str, str] = {
     "ollama_chat": "",
 }
 
-app = FastAPI(title="Stuf - Smart Inventory Management", description="API for managing household items like 3D printer filament, ammunition, IoT supplies, etc.")
+app = FastAPI(
+    title="Stuf - Smart Inventory Management",
+    description="API for managing household items like 3D printer filament, ammunition, IoT supplies, etc.",
+    # Keep accepting JSON bodies sent without a Content-Type header (FastAPI 0.132+ rejects them by default).
+    strict_content_type=False,
+)
 
 # Environment-based CORS configuration for better security
 DEBUG_MODE = os.getenv("DEBUG", "true").lower() == "true"
@@ -133,7 +138,7 @@ def generate_all_qr_codes_on_startup():
     generate_all_qr_codes(db)
     db.close()
 
-app.add_event_handler("startup", generate_all_qr_codes_on_startup)
+app.on_event("startup")(generate_all_qr_codes_on_startup)
 
 @app.post("/upload/")
 async def upload_image(file: UploadFile = File(...)):

@@ -3,9 +3,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import tempfile
+import json
 import os
 
-from main import app, get_db, Base
+from main import app, get_db, Base, Item, SessionLocal
 
 
 @pytest.fixture
@@ -248,4 +249,29 @@ def test_get_categories_with_items(client):
     categories = response.json()
     assert "Electronics" in categories
     assert "Books" in categories
-    assert len(categories) == 2 
+    assert len(categories) == 2
+
+
+def test_create_item_without_content_type(client):
+    """JSON bodies sent without a Content-Type header are still accepted"""
+    body = json.dumps({"name": "No Header", "category": "Test Category", "quantity": 1})
+    response = client.post("/items/", content=body)
+    assert "content-type" not in response.request.headers
+    assert response.status_code == 200
+    assert response.json()["name"] == "No Header"
+
+
+def test_startup_generates_missing_qr_codes():
+    """Items without a QR code get one when the app starts"""
+    db = SessionLocal()
+    item = Item(name="Needs QR", category="Test Category", quantity=1)
+    db.add(item)
+    db.commit()
+    try:
+        with TestClient(app):
+            db.refresh(item)
+            assert item.qr_code_url == f"/qrcodes/{item.id}.png"
+    finally:
+        db.delete(item)
+        db.commit()
+        db.close()
