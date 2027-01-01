@@ -252,13 +252,20 @@ def test_get_categories_with_items(client):
     assert len(categories) == 2
 
 
-def test_create_item_without_content_type(client):
-    """JSON bodies sent without a Content-Type header are still accepted"""
-    body = json.dumps({"name": "No Header", "category": "Test Category", "quantity": 1})
-    response = client.post("/items/", content=body)
-    assert "content-type" not in response.request.headers
-    assert response.status_code == 200
-    assert response.json()["name"] == "No Header"
+@pytest.mark.parametrize("headers", [{}, {"Content-Type": "text/plain"}])
+def test_json_body_without_json_content_type_is_refused(client, headers):
+    """A JSON body is refused, and nothing is written, unless it is declared as JSON"""
+    item = {"name": "Original", "category": "Test Category", "quantity": 1}
+    item_id = client.post("/items/", json=item).json()["id"]
+    before = client.get("/items/").json()
+
+    body = json.dumps({**item, "name": "Changed"})
+    for method, url in (("POST", "/items/"), ("PUT", f"/items/{item_id}")):
+        response = client.request(method, url, content=body, headers=headers)
+        assert response.request.headers.get("content-type") == headers.get("Content-Type")
+        assert response.status_code == 422
+
+    assert client.get("/items/").json() == before
 
 
 def test_startup_generates_missing_qr_codes():

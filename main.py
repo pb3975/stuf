@@ -44,8 +44,6 @@ _PROVIDER_KEY_ENV: Dict[str, str] = {
 app = FastAPI(
     title="Stuf - Smart Inventory Management",
     description="API for managing household items like 3D printer filament, ammunition, IoT supplies, etc.",
-    # Keep accepting JSON bodies sent without a Content-Type header (FastAPI 0.132+ rejects them by default).
-    strict_content_type=False,
 )
 
 # Environment-based CORS configuration for better security

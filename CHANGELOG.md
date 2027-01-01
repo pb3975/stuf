@@ -31,17 +31,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Security best practices documentation
   - Configurable allowed origins for better access control
 
+### Breaking
+- **Python 3.11 is now the only supported version.** Python 3.10 is dropped because Pillow 13, which fixes known vulnerabilities, does not support it. Python 3.12 and later do not work yet because of the pinned NumPy version.
+  - What to do: if you run another Python version, install Python 3.11, delete your `venv` folder, create it again with `python3.11 -m venv venv`, activate it, and run `pip install -r requirements.txt`. Your database, uploads and `.env` file need no change.
+- **JSON requests must send a JSON `Content-Type` header.** The API now refuses a JSON body without one and returns a 422. This helps stop other websites from sending data to your server.
+  - What to do: if you call the API from your own script, add the header `Content-Type: application/json`. The web app already sends it.
+
 ### Security
 - Uploaded file names are confined to the uploads folder
 - Updated dependencies to versions that fix known vulnerabilities
-  - Backend: Pillow 13.0.0 (12.3.0 on Python 3.10, which Pillow 13 does not support), LiteLLM 1.101.3, python-multipart 0.0.31, python-dotenv 1.2.2
+  - Backend: Pillow 13.0.0, LiteLLM 1.101.3, python-multipart 0.0.31, python-dotenv 1.2.2
   - LiteLLM needs newer Pydantic and httpx, so Pydantic moves to 2.11.10 and FastAPI to 0.133.1 with Starlette 1.x
   - Frontend: axios, react-router, zod, vite, vitest, jsdom, postcss and transitive packages
 
 ### Changed
 - CI now fails when backend tests, frontend tests or the type check fail
 - Building or testing the frontend needs Node.js 20.19+ or 22.12+
-- Documented the supported Python versions: 3.10 and 3.11
+- The frontend type check now covers all source files
 
 ### Planned
 - Barcode scanning functionality
