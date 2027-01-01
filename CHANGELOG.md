@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - What to do: if you run another Python version, install Python 3.11, delete your `venv` folder, create it again with `python3.11 -m venv venv`, activate it, and run `pip install -r requirements.txt`. Your database, uploads and `.env` file need no change.
 - **JSON requests must send a JSON `Content-Type` header.** The API now refuses a JSON body without one and returns a 422. This helps stop other websites from sending data to your server.
   - What to do: if you call the API from your own script, add the header `Content-Type: application/json`. The web app already sends it.
+- **Changes from other websites are refused.** The API now returns a 403 when a browser sends a change from another website. Other websites can no longer read your data through the browser either. By default, the API accepts its own address, and the app on port 5173 of the same host.
+  - What to do: if you open the app from another address or port, list every address you use in `ALLOWED_ORIGINS`, for example `ALLOWED_ORIGINS=http://stuf.home:8080`, and restart the server. `*` is no longer accepted. Scripts that do not run in a browser need no change.
+  - `ALLOWED_ORIGINS` now always applies. The `DEBUG` setting has no effect any more, and you can remove it.
 
 ### Security
 - Uploaded file names are confined to the uploads folder

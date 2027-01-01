@@ -130,10 +130,19 @@ DATABASE_URL=sqlite:///./inventory.db
 # AI Features (Optional)
 GEMINI_API_KEY=your_google_gemini_api_key_here
 
-# Production Settings
-DEBUG=false
+# Web addresses that may use the API (Optional, see below)
 ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.100:5173
 ```
+
+#### Allowed web addresses
+The API refuses changes that a browser sends from another website. It returns a 403.
+
+- **Default**: the API accepts its own address, and the app on port `5173` of the same host. This covers the setups in this README, on `localhost` and over your network.
+- **Another address or port**: list every address that you open the app from in `ALLOWED_ORIGINS`, separated by commas. Include `http://` or `https://`, and the port if the address shows one. This list replaces the port `5173` default. `*` is not supported.
+- **Scripts and tools**: requests that do not come from a browser, such as `curl`, are not affected.
+- **Reverse proxy**: pass the original `Host` header to the API, or list the public address in `ALLOWED_ORIGINS`.
+
+The API has no login. Anyone who can reach it on your network can use it.
 
 ### Production Deployment
 ```bash
@@ -193,6 +202,7 @@ stuf/
 - **Mobile access**: Use `npm run dev -- --host` and access via IP
 - **AI not working**: Check `GEMINI_API_KEY` in `.env` file
 - **Images not loading**: Ensure `uploads/` directory exists
+- **Changes fail with a 403**: Add the address you open the app from to `ALLOWED_ORIGINS`
 - **Connection issues**: Visit `/debug` route for connectivity tests
 
 **Debug Tools:**
