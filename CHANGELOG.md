@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Deprecated
+- This project is no longer maintained. The repository is archived, and no more fixes, including security fixes, will come.
+
 ### Added
 - **Rebranding to "Stuf"**: Complete application rebrand from "Vibe" to "Stuf"
   - New logo integration with orange warehouse/inventory icon
@@ -51,13 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI now fails when backend tests, frontend tests or the type check fail
 - Building or testing the frontend needs Node.js 20.19+ or 22.12+
 - The frontend type check now covers all source files
-
-### Planned
-- Barcode scanning functionality
-- Price detection from receipts
-- Expiration date recognition
-- Advanced analytics dashboard
-- Progressive Web App features
 
 ## [2.4.1] - 2024-12-XX
 
@@ -361,11 +357,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Major versions** (X.0.0): Significant feature additions or breaking changes
 - **Minor versions** (X.Y.0): New features, enhancements, or significant improvements
 - **Patch versions** (X.Y.Z): Bug fixes, small improvements, or maintenance updates
-
-## Contributing
-
-When contributing to this project, please:
-1. Update this changelog with your changes
-2. Follow the established format and categorization
-3. Include relevant technical details and impact assessment
-4. Reference any related issues or pull requests 

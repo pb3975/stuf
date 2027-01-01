@@ -1,3 +1,10 @@
+> [!WARNING]
+> **This project is no longer maintained.**
+> The repository is archived and read-only.
+> It will get no more security fixes.
+> The code stays available under the [Apache License 2.0](LICENSE).
+> The app has no login, so do not open it to the internet.
+
 <div align="center">
   <img src="doc-assets/stuf_icon_logo.png" alt="Stuf Logo" width="200" height="200">
   
@@ -8,7 +15,7 @@
   ![Python](https://img.shields.io/badge/Python-3.11-blue.svg)
   ![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
   ![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)
-  ![FastAPI](https://img.shields.io/badge/FastAPI-Latest-009688.svg)
+  ![FastAPI](https://img.shields.io/badge/FastAPI-0.133-009688.svg)
   ![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
   ![Self-Hosted](https://img.shields.io/badge/Self--Hosted-✓-brightgreen.svg)
 </div>
@@ -224,14 +231,6 @@ stuf/
 - Computer/server to run the application
 - Regular backups recommended
 
-## 📄 License & Contributing
+## 📄 License
 
-This project is open source under the [Apache License 2.0](LICENSE).
-
-**Contributing:**
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
+The code is available under the [Apache License 2.0](LICENSE).
